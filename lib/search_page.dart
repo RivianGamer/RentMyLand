@@ -2,8 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:path_provider/path_provider.dart';
-import 'buy_page.dart'; // to open the buy screen
+import 'package:path_provider/path_provider.dart'; // to open the buy screen
 import 'main.dart'; // for Listing model
 import 'product_detail_page.dart';
 class SearchPage extends StatefulWidget {

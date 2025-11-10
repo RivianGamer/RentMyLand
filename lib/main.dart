@@ -5,7 +5,6 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'search_page.dart';
 import 'settings_page.dart';
 import 'login_page.dart';
-import 'buy_page.dart';
 import 'add_plot_page.dart';
 import 'bookings_page.dart';
 import 'favorites_page.dart';
