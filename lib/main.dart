@@ -10,6 +10,8 @@ import 'add_plot_page.dart';
 import 'bookings_page.dart';
 import 'favorites_page.dart';
 import 'profile_page.dart';
+import 'product_detail_page.dart';
+
 
 void main() {
   runApp(const LandRentApp());
@@ -220,7 +222,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: GestureDetector(
                   onTap: () {
                     // Quick navigation: show search page with listing title as query
-                    Navigator.push(context, MaterialPageRoute(builder: (_) => BuyPage(listing: listing)),);
+                    Navigator.push(
+  context,
+  MaterialPageRoute(builder: (_) => ProductDetailPage(listing: listing)),
+);
+
                   },
                   child: Card(
                     elevation: 4,

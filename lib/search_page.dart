@@ -5,7 +5,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:path_provider/path_provider.dart';
 import 'buy_page.dart'; // to open the buy screen
 import 'main.dart'; // for Listing model
-
+import 'product_detail_page.dart';
 class SearchPage extends StatefulWidget {
   final String query;
   const SearchPage({super.key, required this.query});
@@ -107,11 +107,11 @@ class _SearchPageState extends State<SearchPage> {
   Widget _buildResultCard(Listing l) {
     return InkWell(
       onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => BuyPage(listing: l)),
-        );
-      },
+  Navigator.push(
+    context,
+    MaterialPageRoute(builder: (_) => ProductDetailPage(listing: l)),
+  );
+},
       child: Card(
         margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         elevation: 2,
