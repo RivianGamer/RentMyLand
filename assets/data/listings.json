@@ -8,7 +8,7 @@
     "type": "Agricultural",
     "duration": "Yearly",
     "amenities": ["Water", "Road Access"],
-    "images": ["assets/images/f1.jpg"]
+    "images": ["assets/images/f1.jpg","assets/images/f1b.jpg"]
   },
   {
     "id": "2",
@@ -19,7 +19,7 @@
     "type": "Residential",
     "duration": "Monthly",
     "amenities": ["Electricity", "Road Access"],
-    "images": ["assets/images/f2.jpg"]
+    "images": ["assets/images/f2.jpg","assets/images/f2b.jpg"]
     
   },
   {
@@ -31,7 +31,7 @@
     "type": "Commercial",
     "duration": "Short term",
     "amenities": ["Water", "Electricity", "Road Access"],
-    "images": ["assets/images/f3.jpg"]
+    "images": ["assets/images/f3.jpg","assets/images/f3b.jpg","assets/images/f3c.jpg"]
   },
   {
     "id": "4",
@@ -42,7 +42,7 @@
     "type": "Agricultural",
     "duration": "Yearly",
     "amenities": ["Water", "Electricity"],
-    "images": ["assets/images/f4.jpg"]
+    "images": ["assets/images/f4.jpg","assets/images/f4b.jpg","assets/images/f4c.jpg"]
   },
   {
     "id": "5",
@@ -53,6 +53,6 @@
     "type": "Commercial",
     "duration": "Monthly",
     "amenities": ["Road Access"],
-    "images": ["assets/images/f5.jpg"]
+    "images": ["assets/images/f5.jpg","assets/images/f5b.jpg","assets/images/f5c.jpg"]
   }
 ]

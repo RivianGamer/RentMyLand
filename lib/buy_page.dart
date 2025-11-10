@@ -1,3 +1,4 @@
+// lib/buy_page.dart
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -6,12 +7,12 @@ import 'main.dart';
 
 class BuyPage extends StatefulWidget {
   final Listing listing;
-  final String paymentMethod; // <-- required now
+  final String? initialPaymentMethod; // ← optional now
 
   const BuyPage({
     super.key,
     required this.listing,
-    required this.paymentMethod,
+    this.initialPaymentMethod,
   });
 
   @override
@@ -19,6 +20,7 @@ class BuyPage extends StatefulWidget {
 }
 
 class _BuyPageState extends State<BuyPage> {
+  late String _selectedMethod; // set in initState
   bool _isFavorite = false;
 
   double get _commission => widget.listing.price * 0.05;
@@ -27,19 +29,20 @@ class _BuyPageState extends State<BuyPage> {
   @override
   void initState() {
     super.initState();
+    _selectedMethod = widget.initialPaymentMethod ?? 'UPI'; // ← default
     _checkIfFavorite();
   }
 
-  Future<File> _favFile() async {
+  Future<File> _getFavFile() async {
     final dir = await getApplicationDocumentsDirectory();
     return File('${dir.path}/favorite_listings.json');
   }
 
   Future<void> _checkIfFavorite() async {
-    final f = await _favFile();
-    if (!f.existsSync()) return;
+    final file = await _getFavFile();
+    if (!file.existsSync()) return;
     try {
-      final data = json.decode(await f.readAsString());
+      final data = json.decode(await file.readAsString());
       if (data is List) {
         setState(() {
           _isFavorite = data.any((e) => e['id'] == widget.listing.id);
@@ -49,15 +52,18 @@ class _BuyPageState extends State<BuyPage> {
   }
 
   Future<void> _toggleFavorite() async {
-    final f = await _favFile();
+    final file = await _getFavFile();
     List<dynamic> favs = [];
-    if (f.existsSync()) {
-      try { favs = json.decode(await f.readAsString()); } catch (_) {}
+    if (file.existsSync()) {
+      try { favs = json.decode(await file.readAsString()); } catch (_) {}
     }
+
     if (_isFavorite) {
       favs.removeWhere((e) => e['id'] == widget.listing.id);
       setState(() => _isFavorite = false);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Removed from favorites')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Removed from favorites')),
+      );
     } else {
       favs.add({
         'id': widget.listing.id,
@@ -70,9 +76,11 @@ class _BuyPageState extends State<BuyPage> {
         'images': widget.listing.images,
       });
       setState(() => _isFavorite = true);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Added to favorites')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Added to favorites')),
+      );
     }
-    await f.writeAsString(json.encode(favs), flush: true);
+    await file.writeAsString(json.encode(favs), flush: true);
   }
 
   Future<void> _saveOrder() async {
@@ -84,18 +92,17 @@ class _BuyPageState extends State<BuyPage> {
         final content = await file.readAsString();
         if (content.trim().isNotEmpty) orders = json.decode(content);
       }
-
-      orders.add({
+      final newOrder = {
         'id': widget.listing.id,
         'title': widget.listing.title,
         'price': _total.toStringAsFixed(0),
-        'paymentMethod': widget.paymentMethod,
+        'paymentMethod': _selectedMethod,
         'timestamp': DateTime.now().toIso8601String(),
-      });
-
+      };
+      orders.add(newOrder);
       await file.writeAsString(json.encode(orders), flush: true);
     } catch (e) {
-      debugPrint('Failed saving order: $e');
+      debugPrint('❌ Failed to save order: $e');
     }
   }
 
@@ -105,31 +112,31 @@ class _BuyPageState extends State<BuyPage> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Payment Complete'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Plot: ${widget.listing.title}'),
-            Text('Payment Method: ${widget.paymentMethod}'),
-            const SizedBox(height: 8),
-            Text('Base Price: ₹${widget.listing.price}'),
-            Text('Commission (5%): ₹${_commission.toStringAsFixed(0)}'),
-            const Divider(),
-            Text('Total Paid: ₹${_total.toStringAsFixed(0)}'),
-          ],
-        ),
+        title: const Text('Purchase Successful'),
+        content: Text('Plot: ${widget.listing.title}\n'
+            'Total Paid: ₹${_total.toStringAsFixed(0)}\n'
+            'Payment: $_selectedMethod'),
         actions: [
           TextButton(
             onPressed: () {
               Navigator.pop(context);
               Navigator.pop(context);
-              Navigator.pop(context); // back past summary to details/home
             },
             child: const Text('OK'),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _paymentMethodTile(String label, IconData icon) {
+    return RadioListTile<String>(
+      title: Text(label),
+      secondary: Icon(icon, color: Colors.teal),
+      value: label,
+      groupValue: _selectedMethod,
+      onChanged: (v) => setState(() => _selectedMethod = v!),
+      activeColor: Colors.teal,
     );
   }
 
@@ -139,7 +146,7 @@ class _BuyPageState extends State<BuyPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Pay & Confirm'),
+        title: const Text('Buy Plot'),
         actions: [
           Container(
             margin: const EdgeInsets.only(right: 12),
@@ -153,33 +160,80 @@ class _BuyPageState extends State<BuyPage> {
                 color: _isFavorite ? Colors.redAccent : Colors.teal,
               ),
               onPressed: _toggleFavorite,
-              tooltip: 'Favorite',
+              tooltip: 'Add to Favorites',
             ),
-          ),
+          )
         ],
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(l.title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 8),
-          Text('${l.location} • ${l.type} (${l.duration})', style: const TextStyle(color: Colors.grey)),
-          const SizedBox(height: 16),
-          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            const Text('Total Payable:', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            Text('₹${_total.toStringAsFixed(0)}',
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.teal)),
-          ]),
-          const Spacer(),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              icon: const Icon(Icons.lock),
-              label: Text('Pay via ${widget.paymentMethod}'),
-              onPressed: _confirmPurchase,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (l.images.isNotEmpty)
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.asset(
+                  l.images.first,
+                  width: double.infinity,
+                  height: 180,
+                  fit: BoxFit.cover,
+                ),
+              ),
+            const SizedBox(height: 16),
+            Text(l.title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 6),
+            Text('${l.location} • ${l.type} (${l.duration})', style: const TextStyle(color: Colors.grey)),
+            const SizedBox(height: 14),
+            Text(l.description, style: const TextStyle(fontSize: 15)),
+            const SizedBox(height: 20),
+
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text('Base Price:', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
+                Text('₹${l.price}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              ],
             ),
-          ),
-        ]),
+            const SizedBox(height: 6),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text('Commission (5%):', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
+                Text('₹${(l.price * 0.05).toStringAsFixed(0)}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              ],
+            ),
+            const Divider(height: 24, thickness: 1),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text('Total Payable:', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                Text('₹${(l.price * 1.05).toStringAsFixed(0)}',
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.teal)),
+              ],
+            ),
+
+            const SizedBox(height: 24),
+            const Text('Select Payment Method', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            _paymentMethodTile('UPI', Icons.qr_code),
+            _paymentMethodTile('Credit/Debit Card', Icons.credit_card),
+            _paymentMethodTile('Bank Transfer', Icons.account_balance),
+
+            const Spacer(),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                icon: const Icon(Icons.payment),
+                label: const Text('Confirm Purchase'),
+                onPressed: _confirmPurchase,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.teal,
+                  minimumSize: const Size(double.infinity, 48),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

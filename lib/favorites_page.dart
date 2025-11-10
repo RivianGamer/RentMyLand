@@ -1,10 +1,10 @@
+// lib/favorites_page.dart
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
-
+import 'product_detail_page.dart';
 import 'main.dart';
-import 'product_detail_page.dart'; // 👈 go to details first
 
 class FavoritesPage extends StatefulWidget {
   const FavoritesPage({super.key});
@@ -24,7 +24,6 @@ class _FavoritesPageState extends State<FavoritesPage> {
   }
 
   Future<void> _loadFavorites() async {
-    setState(() => _loading = true);
     final dir = await getApplicationDocumentsDirectory();
     final file = File('${dir.path}/favorite_listings.json');
 
@@ -36,22 +35,10 @@ class _FavoritesPageState extends State<FavoritesPage> {
             .toList();
       } catch (e) {
         debugPrint('❌ Failed to load favorites: $e');
-        _favorites = [];
       }
-    } else {
-      _favorites = [];
     }
 
     setState(() => _loading = false);
-  }
-
-  Future<void> _openDetails(Listing l) async {
-    // Navigate to details; when we come back, refresh in case favorite was toggled.
-    await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => ProductDetailPage(listing: l)),
-    );
-    await _loadFavorites();
   }
 
   @override
@@ -83,29 +70,14 @@ class _FavoritesPageState extends State<FavoritesPage> {
                             : const Icon(Icons.landscape, color: Colors.teal),
                         title: Text(l.title),
                         subtitle: Text('${l.location} • ₹${l.price}'),
-                        onTap: () => _openDetails(l),
-                        trailing: IconButton(
-                          tooltip: 'Remove',
-                          icon: const Icon(Icons.delete_outline),
-                          onPressed: () async {
-                            // quick remove from favorites
-                            final dir = await getApplicationDocumentsDirectory();
-                            final file = File('${dir.path}/favorite_listings.json');
-                            if (file.existsSync()) {
-                              try {
-                                final raw = await file.readAsString();
-                                final list = (raw.trim().isEmpty)
-                                    ? <dynamic>[]
-                                    : (json.decode(raw) as List);
-                                list.removeWhere((e) => e['id'] == l.id);
-                                await file.writeAsString(json.encode(list), flush: true);
-                              } catch (e) {
-                                debugPrint('Failed removing favorite: $e');
-                              }
-                            }
-                            await _loadFavorites();
-                          },
-                        ),
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => ProductDetailPage(listing: l),
+                            ),
+                          );
+                        },
                       ),
                     );
                   },
