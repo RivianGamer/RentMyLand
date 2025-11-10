@@ -1,0 +1,14 @@
+[
+  {
+    "id": "1",
+    "name": "Demo User",
+    "email": "demo@rentmyland.com",
+    "password": "1234"
+  },
+  {
+    "id": "2",
+    "name": "Ciri",
+    "email": "ciri@kaer.morhen",
+    "password": "sword"
+  }
+]

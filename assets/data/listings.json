@@ -1,0 +1,58 @@
+[
+  {
+    "id": "1",
+    "title": "Greenfield Farm Plot",
+    "description": "Fertile land near the river, good for seasonal crops.",
+    "location": "Chennai",
+    "price": 45000,
+    "type": "Agricultural",
+    "duration": "Yearly",
+    "amenities": ["Water", "Road Access"],
+    "images": ["assets/images/f1.jpg"]
+  },
+  {
+    "id": "2",
+    "title": "Suburban Residential Plot",
+    "description": "Close to town, ideal for building a small house.",
+    "location": "Bengaluru",
+    "price": 120000,
+    "type": "Residential",
+    "duration": "Monthly",
+    "amenities": ["Electricity", "Road Access"],
+    "images": ["assets/images/f2.jpg"]
+    
+  },
+  {
+    "id": "3",
+    "title": "Open Land for Events",
+    "description": "Flat land suitable for weekend events and fairs.",
+    "location": "Hyderabad",
+    "price": 90000,
+    "type": "Commercial",
+    "duration": "Short term",
+    "amenities": ["Water", "Electricity", "Road Access"],
+    "images": ["assets/images/f3.jpg"]
+  },
+  {
+    "id": "4",
+    "title": "Irrigated Farm 5 acres",
+    "description": "Irrigated land with a borewell, good soil.",
+    "location": "Chennai",
+    "price": 70000,
+    "type": "Agricultural",
+    "duration": "Yearly",
+    "amenities": ["Water", "Electricity"],
+    "images": ["assets/images/f4.jpg"]
+  },
+  {
+    "id": "5",
+    "title": "Corner Plot Near Highway",
+    "description": "Great visibility, highway access; suitable for shops.",
+    "location": "Mumbai",
+    "price": 200000,
+    "type": "Commercial",
+    "duration": "Monthly",
+    "amenities": ["Road Access"],
+    "images": ["assets/images/f5.jpg"]
+  }
+]
